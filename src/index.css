@@ -497,6 +497,21 @@ input[aria-label="Alpha"]::-webkit-slider-thumb {
   cursor: pointer;
 }
 
+/* Anteprima del movimento dell'Easing editor: il pallino scorre lungo la barra
+   usando come timing-function la curva corrente (passata via inline style). In
+   loop avanti/indietro così la curva è leggibile. */
+@keyframes easing-demo {
+  0% { left: 0; }
+  50% { left: calc(100% - 16px); }
+  100% { left: 0; }
+}
+.anim-easing-demo {
+  animation: easing-demo 2.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-easing-demo { animation: none; left: 0; }
+}
+
 /* ---------- View Transitions per il riordino dei fissati ----------
    Assegnando view-transition-name univoco a ogni card, il browser anima
    automaticamente le card che cambiano posizione fra due renders. La

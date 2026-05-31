@@ -1,14 +1,22 @@
 import {
   Blend,
+  Box,
   Contrast,
   Palette as PaletteIcon,
   Rainbow,
+  Ruler,
+  Spline,
+  Squircle,
 } from "lucide-react";
 import type { SectionItem } from "../sections/types";
 import { ColorConverter } from "./color-converter/ColorConverter";
 import { ContrastChecker } from "./contrast-checker/ContrastChecker";
 import { Palette } from "./palette/Palette";
 import { Gradient } from "./gradient/Gradient";
+import { BorderRadius } from "./border-radius/BorderRadius";
+import { Scale } from "./scale/Scale";
+import { Shadow } from "./shadow/Shadow";
+import { Easing } from "./easing/Easing";
 
 /// Registry della sezione Design: UNICA fonte di verità per l'elenco dei design
 /// tool. Stessa forma e stesso guscio (SectionDashboard/useSectionPrefs) della
@@ -46,5 +54,37 @@ export const designRegistry: SectionItem[] = [
     icon: Rainbow,
     component: Gradient,
     keywords: ["gradient", "linear", "radial", "css", "background", "color", "stops"],
+  },
+  {
+    id: "shadow",
+    label: "Box Shadow",
+    description: "Build a multi-layer CSS box-shadow visually.",
+    icon: Box,
+    component: Shadow,
+    keywords: ["shadow", "box-shadow", "css", "elevation", "drop", "inset", "layer"],
+  },
+  {
+    id: "easing",
+    label: "Easing",
+    description: "Edit a cubic-bezier easing curve with a live preview.",
+    icon: Spline,
+    component: Easing,
+    keywords: ["easing", "cubic-bezier", "animation", "transition", "curve", "timing"],
+  },
+  {
+    id: "border-radius",
+    label: "Border Radius",
+    description: "Adjust each corner radius and copy the CSS.",
+    icon: Squircle,
+    component: BorderRadius,
+    keywords: ["border-radius", "radius", "corner", "rounded", "css", "shape"],
+  },
+  {
+    id: "scale",
+    label: "Modular Scale",
+    description: "Generate a spacing or type scale from a base and ratio.",
+    icon: Ruler,
+    component: Scale,
+    keywords: ["scale", "spacing", "type", "typography", "modular", "ratio", "rhythm", "tailwind"],
   },
 ];

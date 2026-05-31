@@ -128,6 +128,16 @@ Multi-agent audit (security / efficiency / code quality) followed by a sequence 
 - ✅ **Frontend test harness** — Vitest + React Testing Library + jsdom (dev-only). `src/test/setup.ts` (jest-dom + `scrollIntoView` stub), `src/test/fixtures.ts` (`makeClip`/`makeTag`). `App.test.tsx` mocks the Tauri layer (mostly `lib/api.ts`, since all invoke goes through it) and covers rendering, copy (click + Enter) and search. Scripts `npm test` / `npm run test:watch`. Fills the "no frontend tests" gap from the audit and gave the safety net for the hook extraction below.
 - ✅ **`App.tsx` god component split into custom hooks** — 885 → ~600 lines, behaviour unchanged (verified by the new tests + manual drag&drop check). Extracted `useClipboardData` (clips/tags, reload, `clips-changed`, "Copied" flash), `useBulkSelection` (multi-select + bulk ops), `useKeyboardNav` (ESC + ↑↓/Enter/1-9/Del), `useClipDnd` (the whole drag&drop: collision detection, overlay, drop-on-tag/merge, pinned reorder, flying ghost). App.tsx is now an orchestrator that composes them.
 
+### Done (2026-05-31) — Design tools, round 3 (layout/animation tools)
+
+Four more frontend-only design tools on the shared shell, bringing the Design section to **8 tools**. Each extracts its pure logic next to the component with unit tests; verified `tsc` clean + **81 Vitest** + clean app relaunch.
+
+- ✅ **Box Shadow** — multi-layer `box-shadow` builder: per-layer offset/blur/spread, color via the shared `ColorPicker`, inset, live preview, copyable CSS. String composed by `shadowCss.ts` (+3 tests).
+- ✅ **Easing** — draggable `cubic-bezier` editor: two control points on an SVG curve, CSS presets (ease/in/out/in-out), and a live motion preview (a dot animated with the chosen curve via the `.anim-easing-demo` keyframes in `index.css`, reduced-motion aware). `easingCss.ts` clamps x to [0,1], leaves y free for overshoot (+2 tests).
+- ✅ **Border Radius** — four corner sliders with a "link corners" toggle, live preview, copyable CSS (emits the short form when all equal). No shared logic.
+- ✅ **Modular Scale** — spacing/type scale from a base × ratio (common ratios as presets), px/rem, custom prefix, proportional preview, export to CSS variables / Tailwind. Pure `modularScale.ts` (`modularScale` + `exportScale`, +5 tests).
+- Note (Windows): the per-tool logic file must not clash case-insensitively with its component (`shadowCss.ts`/`easingCss.ts`/`modularScale.ts`, not `shadow.ts` next to `Shadow.tsx`).
+
 ### Done (2026-05-31) — Design tools, round 2 (gradient, color-blindness, palette export & multiple)
 
 - ✅ **Gradient builder** (new tool `design/gradient`) — 2+ color stops (each editable with the shared picker + a position slider), linear (with angle) or radial, live preview, copyable `background: …-gradient(…)`. CSS string built by the pure `gradientCss.ts` (+3 tests). Note: the logic file is `gradientCss.ts`, NOT `gradient.ts`, to avoid a case-only filename clash with `Gradient.tsx` on Windows (TS errors otherwise).
@@ -181,7 +191,7 @@ Multi-agent audit (security / efficiency / code quality) followed by a sequence 
 - **List virtualization** — `@tanstack/react-virtual` (approved); with 5000-clip default the whole list is in the DOM and every image invokes the backend even off-screen. The biggest remaining runtime win; pairs with frontend memoization.
 - **Frontend handler hooks** — App.tsx still holds the ~15 `handle*` action callbacks (copy/pin/delete/tag/transform/…); could become a `useClipActions` hook for an even thinner App. Lower priority than the above.
 - **More Tools** — the section and its registry are live; adding a tool is `tools/<name>/<Name>.tsx` + one registry entry. Candidates: colour-picker/converter, diff for JSON, UUID/ULID inspector, etc.
-- **Design section content** — section is live with 4 tools (Color Converter, Contrast Checker, Palette, Gradient): visual picker + eyedropper, named colors, scale & shades, contrast-fix suggestion, color-blindness preview, multiple named palettes with CSS/JSON/Tailwind export. Still pending: Pixel Perfect overlay (on-screen ruler + magnifier — needs a Rust backend for screen capture / native overlay).
+- **Design section content** — section is live with 8 tools (Color Converter, Contrast Checker, Palette, Gradient, Box Shadow, Easing, Border Radius, Modular Scale). Still pending: **Pixel Perfect** overlay (on-screen ruler + magnifier color picker) — needs a Rust backend for screen capture / native always-on-top overlay; to be tackled as a dedicated project after a feasibility check.
 - **Dev project launcher** — reads a local config and opens VS Code + terminal + browser on the dev port via system APIs. Section not decided yet (Tools, or a dedicated one).
 - **Multi-copy in group detail** — select several items and copy them together; deferred because the Windows clipboard only holds one image.
 - **prune_to_limit PNG cleanup** — pruned group PNGs are only removed by the startup orphan sweep, not immediately. Minor (temporary disk only).
