@@ -2,6 +2,7 @@ import {
   Blend,
   Box,
   Contrast,
+  Crosshair,
   Palette as PaletteIcon,
   Rainbow,
   Ruler,
@@ -17,6 +18,7 @@ import { BorderRadius } from "./border-radius/BorderRadius";
 import { Scale } from "./scale/Scale";
 import { Shadow } from "./shadow/Shadow";
 import { Easing } from "./easing/Easing";
+import { PixelPerfect } from "./pixel-perfect/PixelPerfect";
 
 /// Registry della sezione Design: UNICA fonte di verità per l'elenco dei design
 /// tool. Stessa forma e stesso guscio (SectionDashboard/useSectionPrefs) della
@@ -86,5 +88,13 @@ export const designRegistry: SectionItem[] = [
     icon: Ruler,
     component: Scale,
     keywords: ["scale", "spacing", "type", "typography", "modular", "ratio", "rhythm", "tailwind"],
+  },
+  {
+    id: "pixel-perfect",
+    label: "Pixel Perfect",
+    description: "Inspect a screenshot: pick colors, magnify, measure pixels.",
+    icon: Crosshair,
+    component: PixelPerfect,
+    keywords: ["pixel", "screenshot", "ruler", "measure", "magnifier", "loupe", "eyedropper", "color", "inspect"],
   },
 ];
