@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
-import { Copy } from "lucide-react";
-import { useCopy } from "../../hooks/useCopy";
-import { ToolButton } from "../../tools/shared/ToolButton";
+import { CopyButton } from "../../tools/shared/CopyButton";
 import { tabBtnClass } from "../../tools/shared/ui";
+import { useToolState } from "../../sections/useToolState";
 import { type Bezier, EASING_PRESETS, easingCss } from "./easingCss";
 
 // area del grafico in px; y "logico" 0→1 mappato in alto, con margine per
@@ -21,8 +20,7 @@ const toPx = (x: number, y: number) => ({
 /// grafico, preset CSS, anteprima del movimento e stringa copiabile. Logica pura
 /// (formato + preset) in `easingCss.ts`.
 export function Easing() {
-  const copy = useCopy();
-  const [b, setB] = useState<Bezier>(EASING_PRESETS[0].value);
+  const [b, setB] = useToolState<Bezier>("toolState.easing", EASING_PRESETS[0].value);
   const [playKey, setPlayKey] = useState(0);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -124,7 +122,7 @@ export function Easing() {
         <code className="min-w-0 flex-1 break-all rounded-md border border-zinc-700/60 bg-zinc-900/60 px-3 py-2 font-mono text-sm text-zinc-200">
           {css}
         </code>
-        <ToolButton icon={Copy} onClick={() => copy(css, "Easing copied")} className="shrink-0" />
+        <CopyButton text={css} successMsg="Easing copied" className="shrink-0" />
       </div>
     </div>
   );

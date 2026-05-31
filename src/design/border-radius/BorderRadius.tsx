@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Copy, Link2, Link2Off } from "lucide-react";
-import { useCopy } from "../../hooks/useCopy";
-import { ToolButton } from "../../tools/shared/ToolButton";
+import { Link2, Link2Off } from "lucide-react";
+import { CopyButton } from "../../tools/shared/CopyButton";
 
 type Corner = "tl" | "tr" | "br" | "bl";
 const CORNERS: { key: Corner; label: string }[] = [
@@ -15,7 +14,6 @@ const CORNERS: { key: Corner; label: string }[] = [
 /// che li muove insieme), anteprima dal vivo e CSS copiabile. Frontend puro:
 /// niente logica condivisa, solo composizione della stringa CSS.
 export function BorderRadius() {
-  const copy = useCopy();
   const [r, setR] = useState<Record<Corner, number>>({
     tl: 16,
     tr: 16,
@@ -83,7 +81,7 @@ export function BorderRadius() {
         <code className="min-w-0 flex-1 break-all rounded-md border border-zinc-700/60 bg-zinc-900/60 px-3 py-2 font-mono text-sm text-zinc-200">
           {out}
         </code>
-        <ToolButton icon={Copy} onClick={() => copy(out, "CSS copied")} className="shrink-0" />
+        <CopyButton text={out} successMsg="CSS copied" className="shrink-0" />
       </div>
     </div>
   );

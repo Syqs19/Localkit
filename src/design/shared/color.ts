@@ -51,6 +51,26 @@ function parseNamed(s: string): Rgb | null {
   return hex ? parseHex(hex) : null;
 }
 
+// mappa inversa HEX(#rrggbb minuscolo) → nome CSS, costruita una sola volta.
+// Per HEX con più nomi (es. aqua/cyan) vince il primo nella tabella.
+let HEX_TO_NAME: Record<string, string> | null = null;
+function hexToNameMap(): Record<string, string> {
+  if (!HEX_TO_NAME) {
+    HEX_TO_NAME = {};
+    for (const [name, hex] of Object.entries(CSS_NAMED_COLORS)) {
+      const key = hex.slice(0, 7); // ignora eventuale alpha (#rrggbb)
+      if (!(key in HEX_TO_NAME)) HEX_TO_NAME[key] = name;
+    }
+  }
+  return HEX_TO_NAME;
+}
+
+/// Nome CSS del colore se combacia esattamente con uno standard (ignora alpha),
+/// altrimenti null. Es. {255,99,71} → "tomato".
+export function nameOf(rgb: Rgb): string | null {
+  return hexToNameMap()[toHex({ ...rgb, a: 1 })] ?? null;
+}
+
 function parseHex(s: string): Rgb | null {
   const m = /^#?([0-9a-f]{3,8})$/i.exec(s);
   if (!m) return null;

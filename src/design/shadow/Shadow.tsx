@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Copy, Plus, Trash2 } from "lucide-react";
-import { useCopy } from "../../hooks/useCopy";
+import { Plus, Trash2 } from "lucide-react";
 import { ToolButton } from "../../tools/shared/ToolButton";
+import { CopyButton } from "../../tools/shared/CopyButton";
 import { Toggle } from "../../tools/shared/Toggle";
+import { useToolState } from "../../sections/useToolState";
 import { ColorPicker } from "../shared/ColorPicker";
 import { type Rgb, toCss } from "../shared/color";
 import { type ShadowLayer, shadowCss } from "./shadowCss";
@@ -23,12 +24,36 @@ const SLIDERS: { key: "x" | "y" | "blur" | "spread"; label: string; min: number;
   { key: "spread", label: "Spread", min: -50, max: 50 },
 ];
 
+const black = (a: number) => ({ r: 0, g: 0, b: 0, a });
+
+// preset di elevazione (ispirati alle ombre Tailwind): punti di partenza rapidi.
+const PRESETS: { label: string; layers: ShadowLayer[] }[] = [
+  { label: "sm", layers: [{ x: 0, y: 1, blur: 2, spread: 0, color: black(0.15), inset: false }] },
+  {
+    label: "md",
+    layers: [
+      { x: 0, y: 4, blur: 6, spread: -1, color: black(0.2), inset: false },
+      { x: 0, y: 2, blur: 4, spread: -2, color: black(0.15), inset: false },
+    ],
+  },
+  {
+    label: "lg",
+    layers: [
+      { x: 0, y: 10, blur: 15, spread: -3, color: black(0.2), inset: false },
+      { x: 0, y: 4, blur: 6, spread: -4, color: black(0.15), inset: false },
+    ],
+  },
+  { label: "xl", layers: [{ x: 0, y: 20, blur: 25, spread: -5, color: black(0.25), inset: false }] },
+  { label: "inner", layers: [{ x: 0, y: 2, blur: 4, spread: 0, color: black(0.25), inset: true }] },
+];
+
 /// Costruttore di box-shadow multi-layer: ogni layer ha offset/blur/spread,
 /// colore (col ColorPicker condiviso) e inset. Anteprima dal vivo e CSS
 /// copiabile. Composizione della stringa in `shadowCss.ts` (testata).
 export function Shadow() {
-  const copy = useCopy();
-  const [layers, setLayers] = useState<ShadowLayer[]>([newLayer()]);
+  const [layers, setLayers] = useToolState<ShadowLayer[]>("toolState.shadow", [
+    newLayer(),
+  ]);
   const [sel, setSel] = useState(0);
 
   const css = shadowCss(layers);
@@ -46,11 +71,29 @@ export function Shadow() {
     setLayers((prev) => prev.filter((_, j) => j !== i));
     setSel((s) => (s >= i && s > 0 ? s - 1 : s));
   }
+  function applyPreset(p: ShadowLayer[]) {
+    setLayers(p.map((l) => ({ ...l, color: { ...l.color } })));
+    setSel(0);
+  }
 
-  const cur = layers[sel];
+  // `sel` può eccedere dopo un preset più corto: clamp difensivo.
+  const cur = layers[Math.min(sel, layers.length - 1)];
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      {/* preset di elevazione */}
+      <div className="flex flex-wrap gap-1.5">
+        {PRESETS.map((p) => (
+          <button
+            key={p.label}
+            onClick={() => applyPreset(p.layers)}
+            className="rounded-md bg-zinc-800/60 px-2.5 py-1 text-sm text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
       {/* anteprima */}
       <div className="flex items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-900/40 p-10">
         <div
@@ -133,7 +176,7 @@ export function Shadow() {
         <code className="min-w-0 flex-1 break-all rounded-md border border-zinc-700/60 bg-zinc-900/60 px-3 py-2 font-mono text-sm text-zinc-200">
           {css}
         </code>
-        <ToolButton icon={Copy} onClick={() => copy(css, "CSS copied")} className="shrink-0" />
+        <CopyButton text={css} successMsg="CSS copied" className="shrink-0" />
       </div>
     </div>
   );

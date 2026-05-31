@@ -13,6 +13,7 @@ import {
   scale,
   nearestPassing,
   simulateColorBlind,
+  nameOf,
 } from "./color";
 
 describe("parseColor", () => {
@@ -119,6 +120,18 @@ describe("nearestPassing", () => {
     const fixed = nearestPassing(fg, bg, 4.5);
     expect(fixed).not.toBeNull();
     expect(contrastRatio(fixed!, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("nameOf", () => {
+  it("riconosce un colore nominato CSS (ignora alpha)", () => {
+    expect(nameOf({ r: 255, g: 99, b: 71, a: 1 })).toBe("tomato");
+    expect(nameOf({ r: 255, g: 99, b: 71, a: 0.5 })).toBe("tomato");
+    expect(nameOf({ r: 102, g: 51, b: 153, a: 1 })).toBe("rebeccapurple");
+  });
+
+  it("ritorna null se non combacia con nessun nome", () => {
+    expect(nameOf({ r: 59, g: 130, b: 246, a: 1 })).toBeNull();
   });
 });
 

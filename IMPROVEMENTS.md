@@ -128,6 +128,15 @@ Multi-agent audit (security / efficiency / code quality) followed by a sequence 
 - ✅ **Frontend test harness** — Vitest + React Testing Library + jsdom (dev-only). `src/test/setup.ts` (jest-dom + `scrollIntoView` stub), `src/test/fixtures.ts` (`makeClip`/`makeTag`). `App.test.tsx` mocks the Tauri layer (mostly `lib/api.ts`, since all invoke goes through it) and covers rendering, copy (click + Enter) and search. Scripts `npm test` / `npm run test:watch`. Fills the "no frontend tests" gap from the audit and gave the safety net for the hook extraction below.
 - ✅ **`App.tsx` god component split into custom hooks** — 885 → ~600 lines, behaviour unchanged (verified by the new tests + manual drag&drop check). Extracted `useClipboardData` (clips/tags, reload, `clips-changed`, "Copied" flash), `useBulkSelection` (multi-select + bulk ops), `useKeyboardNav` (ESC + ↑↓/Enter/1-9/Del), `useClipDnd` (the whole drag&drop: collision detection, overlay, drop-on-tag/merge, pinned reorder, flying ghost). App.tsx is now an orchestrator that composes them.
 
+### Done (2026-05-31) — Design tools gold-plating
+
+Polish across the 9 design tools (no new tools), favouring shared single sources of truth. Verified `tsc` clean + **86 Vitest** + clean app relaunch.
+
+- ✅ **Copy ✓ feedback** — new `tools/shared/CopyButton.tsx` (copy via `useCopy` + the icon turns into a green check for ~1.2s); migrated every copy button in the design tools to it. One source for the micro-feedback, inherited by future tools.
+- ✅ **Persistent per-tool state** — new `sections/useToolState.ts` (`useToolState(key, initial)`: a `useState` that hydrates from and saves to `settings.json`). Applied to **Box Shadow**, **Gradient**, **Easing** so they remember their state across tab switches / restarts. Deliberately NOT applied to Color Converter / Pixel Perfect (transient inputs) nor Scale (params reset in two clicks) to avoid gratuitous persistence.
+- ✅ **Presets** — Box Shadow elevation presets (sm/md/lg/xl/inner, Tailwind-inspired) and Gradient presets (Sunset/Ocean/Purple/Mint/Slate, the chips themselves show the gradient). Defensive `sel` clamp when a preset has fewer layers/stops than the current selection.
+- ✅ **Color refinements** — `nameOf(rgb)` in `color.ts` (HEX→CSS name reverse map, +2 tests): Color Converter shows a "Name" row when the color matches a CSS name (e.g. tomato). Contrast Checker got a **swap fg↔bg** button. Pixel Perfect's eyedropper readout now also offers **HSL** (besides HEX/RGB).
+
 ### Done (2026-05-31) — Pixel Perfect (in-app inspector) → Design section at 9 tools
 
 - ✅ **Pixel Perfect** (`design/pixel-perfect`) — load or **paste (Ctrl+V)** a screenshot onto a `<canvas>` and inspect it: **eyedropper** (per-pixel color via `getImageData`, copy HEX/RGB), **magnifier loupe** (a second canvas redrawing the area around the cursor at 8× with `imageSmoothingEnabled=false`), **ruler** (drag to measure a box → w×h + diagonal in source pixels), plus live cursor coordinates. Pure measurement logic in `measure.ts` (+3 tests). Backend-free.

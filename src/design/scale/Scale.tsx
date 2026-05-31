@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { Copy } from "lucide-react";
-import { useCopy } from "../../hooks/useCopy";
-import { ToolButton } from "../../tools/shared/ToolButton";
+import { CopyButton } from "../../tools/shared/CopyButton";
 import { tabBtnClass } from "../../tools/shared/ui";
 import { type ScaleExport, exportScale, modularScale } from "./modularScale";
 
@@ -17,7 +15,6 @@ const RATIOS: { label: string; value: number }[] = [
 /// genera N step, con anteprima e export CSS vars / Tailwind. Logica pura in
 /// `scale.ts` (modularScale/exportScale).
 export function Scale() {
-  const copy = useCopy();
   const [base, setBase] = useState(16);
   const [ratio, setRatio] = useState(1.25);
   const [count, setCount] = useState(8);
@@ -124,11 +121,7 @@ export function Scale() {
         <pre className="min-w-0 flex-1 overflow-x-auto rounded-md border border-zinc-700/60 bg-zinc-900/60 p-3 font-mono text-xs text-zinc-200">
           {exported}
         </pre>
-        <ToolButton
-          icon={Copy}
-          onClick={() => copy(exported, "Scale copied")}
-          className="shrink-0"
-        />
+        <CopyButton text={exported} successMsg="Scale copied" className="shrink-0" />
       </div>
     </div>
   );

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Copy, Shuffle } from "lucide-react";
-import { useCopy } from "../../hooks/useCopy";
+import { Shuffle } from "lucide-react";
 import { ToolButton } from "../../tools/shared/ToolButton";
+import { CopyButton } from "../../tools/shared/CopyButton";
 import { ColorPicker } from "../shared/ColorPicker";
 import {
   type Rgb,
+  nameOf,
   parseColor,
   randomColor,
   toHex,
@@ -20,7 +21,6 @@ const INITIAL: Rgb = { r: 59, g: 130, b: 246, a: 1 }; // #3b82f6
 /// rappresentazione. Il colore corrente (`rgb`) è la fonte di verità; l'input
 /// testuale e il picker lo guidano entrambi. Matematica in `shared/color.ts`.
 export function ColorConverter() {
-  const copy = useCopy();
   const [rgb, setRgb] = useState<Rgb>(INITIAL);
   // testo grezzo del campo: separato da `rgb` così digitare non viene
   // sovrascritto. Diventa "invalido" (bordo rosso) finché non è un colore noto.
@@ -39,7 +39,9 @@ export function ColorConverter() {
   }
 
   const textValid = parseColor(text) !== null;
+  const cssName = nameOf(rgb);
   const rows = [
+    ...(cssName ? [{ label: "Name", value: cssName }] : []),
     { label: "HEX", value: toHex(rgb) },
     { label: "RGB", value: toRgbString(rgb) },
     { label: "HSL", value: toHslString(rgb) },
@@ -78,9 +80,9 @@ export function ColorConverter() {
             <code className="min-w-0 flex-1 truncate rounded-md border border-zinc-700/60 bg-zinc-900/60 px-3 py-2 font-mono text-sm text-zinc-200">
               {row.value}
             </code>
-            <ToolButton
-              icon={Copy}
-              onClick={() => copy(row.value, `${row.label} copied`)}
+            <CopyButton
+              text={row.value}
+              successMsg={`${row.label} copied`}
               className="shrink-0"
             />
           </div>

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, ImageUp } from "lucide-react";
-import { useCopy } from "../../hooks/useCopy";
+import { ImageUp } from "lucide-react";
 import { useNotify } from "../../components/Toaster";
-import { ToolButton } from "../../tools/shared/ToolButton";
-import { type Rgb, toHex, toRgbString } from "../shared/color";
+import { CopyButton } from "../../tools/shared/CopyButton";
+import { type Rgb, toHex, toHslString, toRgbString } from "../shared/color";
 import { type Point, measure } from "./measure";
 
 const ZOOM = 8; // ingrandimento della lente
@@ -15,7 +14,6 @@ const LENS = 120; // lato della lente in px schermo
 /// coordinate. Tutto su un <canvas> (getImageData), zero backend. La sola
 /// logica pura (misura) è in `measure.ts` (testata).
 export function PixelPerfect() {
-  const copy = useCopy();
   const notify = useNotify();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -169,15 +167,13 @@ export function PixelPerfect() {
               style={{ backgroundColor: toHex({ ...color, a: 1 }) }}
             />
             <code className="font-mono text-zinc-200">{toHex({ ...color, a: 1 })}</code>
-            <ToolButton
-              icon={Copy}
-              onClick={() => copy(toHex({ ...color, a: 1 }), "Color copied")}
-            />
-            <ToolButton
-              onClick={() => copy(toRgbString({ ...color, a: 1 }), "Color copied")}
-            >
+            <CopyButton text={toHex({ ...color, a: 1 })} successMsg="Color copied" />
+            <CopyButton text={toRgbString({ ...color, a: 1 })} successMsg="Color copied">
               RGB
-            </ToolButton>
+            </CopyButton>
+            <CopyButton text={toHslString({ ...color, a: 1 })} successMsg="Color copied">
+              HSL
+            </CopyButton>
           </>
         )}
         {m && (

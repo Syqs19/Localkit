@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Wand2, X } from "lucide-react";
+import { ArrowLeftRight, Check, Wand2, X } from "lucide-react";
 import { ColorPicker } from "../shared/ColorPicker";
 import {
   type ColorBlindness,
@@ -64,6 +64,13 @@ export function ContrastChecker() {
           setBgText(toHex(c));
         };
 
+  function swap() {
+    setFg(bg);
+    setBg(fg);
+    setFgText(bgText);
+    setBgText(fgText);
+  }
+
   const field = (
     which: "fg" | "bg",
     label: string,
@@ -110,8 +117,16 @@ export function ContrastChecker() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col items-center gap-2 sm:flex-row">
         {field("fg", "Text", fgText, setFgText, setFg, fg)}
+        <button
+          type="button"
+          onClick={swap}
+          title="Swap text and background"
+          className="btn-press shrink-0 rounded-md border border-zinc-700/60 bg-zinc-800/60 p-2 text-zinc-300 hover:bg-zinc-800/80"
+        >
+          <ArrowLeftRight className="h-4 w-4" />
+        </button>
         {field("bg", "Background", bgText, setBgText, setBg, bg)}
       </div>
 

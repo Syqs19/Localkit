@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Copy, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { Plus, Shuffle, Trash2, X } from "lucide-react";
 import { useCopy } from "../../hooks/useCopy";
 import { ToolButton } from "../../tools/shared/ToolButton";
+import { CopyButton } from "../../tools/shared/CopyButton";
 import { tabBtnClass } from "../../tools/shared/ui";
 import { ColorPicker } from "../shared/ColorPicker";
 import { type Rgb, parseColor, randomColor, scale, toHex } from "../shared/color";
@@ -211,11 +212,7 @@ export function Palette() {
             <pre className="min-w-0 flex-1 overflow-x-auto rounded-md border border-zinc-700/60 bg-zinc-900/60 p-3 font-mono text-xs text-zinc-200">
               {exported}
             </pre>
-            <ToolButton
-              icon={Copy}
-              onClick={() => copy(exported, "Palette copied")}
-              className="shrink-0"
-            />
+            <CopyButton text={exported} successMsg="Palette copied" className="shrink-0" />
           </div>
         </div>
       )}
