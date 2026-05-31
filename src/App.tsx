@@ -35,7 +35,9 @@ import { GroupDetail } from "./components/GroupDetail";
 import { SelectionBar } from "./components/SelectionBar";
 import { useNotify } from "./components/Toaster";
 import { Onboarding } from "./components/Onboarding";
-import { ToolsSection } from "./components/ToolsSection";
+import { SectionDashboard } from "./components/SectionDashboard";
+import { toolsRegistry } from "./tools/registry";
+import { designRegistry } from "./design/registry";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 
 /// Contenuto dell'anteprima (immagine / file / testo) di una singola clip.
@@ -488,17 +490,20 @@ function App() {
             />
           </div>
         ) : activeSection === "tools" ? (
-          <ToolsSection />
+          <SectionDashboard
+            registry={toolsRegistry}
+            section="tools"
+            title="Tools"
+          />
+        ) : activeSection === "design" ? (
+          <SectionDashboard
+            registry={designRegistry}
+            section="design"
+            title="Design"
+          />
         ) : (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-4 py-4 text-center">
-            {activeSection ? (
-              <>
-                <p className="text-sm font-medium text-zinc-300">Design</p>
-                <p className="max-w-xs text-xs text-zinc-500">Coming soon.</p>
-              </>
-            ) : (
-              <p className="text-sm text-zinc-500">Select a section.</p>
-            )}
+            <p className="text-sm text-zinc-500">Select a section.</p>
           </div>
         )}
         </div>

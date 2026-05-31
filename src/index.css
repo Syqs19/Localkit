@@ -470,6 +470,33 @@ input[type="color"]::-webkit-color-swatch {
   color: rgb(110, 231, 183); /* emerald-300 */
 }
 
+/* ---------- Color picker (sezione Design) ----------
+   Slider della tonalità: traccia arcobaleno fissa (l'intero giro di hue) +
+   pollice tondo bianco. Usato da design/shared/ColorPicker. */
+.hue-slider {
+  background-image: linear-gradient(
+    to right,
+    #ff0000 0%,
+    #ffff00 17%,
+    #00ff00 33%,
+    #00ffff 50%,
+    #0000ff 67%,
+    #ff00ff 83%,
+    #ff0000 100%
+  );
+}
+.hue-slider::-webkit-slider-thumb,
+input[aria-label="Alpha"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
 /* ---------- View Transitions per il riordino dei fissati ----------
    Assegnando view-transition-name univoco a ogni card, il browser anima
    automaticamente le card che cambiano posizione fra due renders. La
