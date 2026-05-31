@@ -54,10 +54,10 @@ export function Onboarding({
           </span>
           <div className="text-center">
             <h2 className="text-lg font-semibold text-zinc-100">
-              Welcome to Clipboard
+              Welcome to Localkit
             </h2>
             <p className="mt-1 text-sm text-zinc-400">
-              Everything you copy, always at hand.
+              Your clipboard, dev tools and design utilities — all local.
             </p>
           </div>
         </div>

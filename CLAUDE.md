@@ -74,9 +74,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ### What this is
 
-A **local, no-cloud clipboard manager** desktop app for the user's own Windows PC.
+**Localkit** — a **local, no-cloud desktop suite** for the user's own Windows PC: a clipboard history manager + a set of dev tools + a set of design utilities, in one app.
 **Privacy-first: everything is local — zero network, zero telemetry, zero accounts.**
-Repo: https://github.com/Syqs19/Clipboard-manager
+Repo: https://github.com/Syqs19/Clipboard-manager (the product name is **Localkit**; the repo/crate keep the historical `clipboard-manager` slug and the `com.clipboardmanager.app` identifier — renaming the identifier would orphan users' saved data).
 
 ### Stack
 
@@ -84,7 +84,7 @@ Repo: https://github.com/Syqs19/Clipboard-manager
 - SQLite via **`rusqlite`** with the `bundled` feature (engine compiled into the exe)
 - Clipboard: **`clipboard-master`** (event-driven monitor, Windows `AddClipboardFormatListener`) + **`arboard`** (read/write text & images)
 - Plugins: `tauri-plugin-global-shortcut`, `tauri-plugin-autostart`, `tauri-plugin-store`
-- Identifier `com.clipboardmanager.app`; crate `clipboard-manager` / lib `clipboard_manager_lib`
+- Product name **Localkit** (`productName` in tauri.conf + window title). Identifier `com.clipboardmanager.app`; crate `clipboard-manager` / lib `clipboard_manager_lib` (technical slugs kept).
 
 ### Scope decisions
 

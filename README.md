@@ -1,6 +1,8 @@
-# Clipboard
+# Localkit
 
-A **clipboard history manager for Windows**: local, encrypted, no accounts, no cloud. It saves everything you copy (text, links, images, files, HTML/RTF), organizes it by category and tag, and lets you bring it back with a keyboard shortcut.
+A **local-first desktop suite for Windows**: a clipboard history manager, a set of developer tools, and a set of design utilities — all in one app. Local, encrypted, no accounts, no cloud.
+
+The **Clipboard** section saves everything you copy (text, links, images, files, HTML/RTF), organized by category and tag and recalled with a keyboard shortcut. The **Tools** section bundles ~21 dev utilities (Port Killer, JSON/YAML/.env converters, JWT, Regex, Image Converter, …). The **Design** section adds 9 color/layout tools (color converter, contrast checker, palette, gradient, box-shadow, easing, border-radius, modular scale, pixel-perfect inspector).
 
 > **Privacy-first**: zero network, zero telemetry, zero external services. Everything stays on your PC, encrypted at rest with your Windows key.
 
@@ -55,10 +57,7 @@ Opening the files with DB Browser or a PNG viewer just shows random bytes. UI ma
 
 ## Install
 
-Download the latest installer:
-
-- **MSI** (recommended): [Clipboard.Manager_x64_en-US.msi](https://github.com/Syqs19/Clipboard-manager/releases/latest/download/Clipboard.Manager_0.1.0_x64_en-US.msi)
-- **NSIS exe** (alternative): [Clipboard.Manager_x64-setup.exe](https://github.com/Syqs19/Clipboard-manager/releases/latest/download/Clipboard.Manager_0.1.0_x64-setup.exe)
+Download the latest installer from the **[Releases page](https://github.com/Syqs19/Clipboard-manager/releases/latest)** — grab the `Localkit_<version>_x64_en-US.msi` (recommended) or the `Localkit_<version>_x64-setup.exe` (NSIS).
 
 Double-click to install. Code signing isn't set up yet, so Windows SmartScreen may show a warning — click "More info" → "Run anyway".
 

@@ -590,14 +590,14 @@ export function Settings({
             <>
               <div className="flex flex-col items-center gap-1 py-6 text-center">
                 <div className="text-base font-semibold text-zinc-100">
-                  Clipboard Manager
+                  Localkit
                 </div>
                 <div className="text-sm font-medium tabular-nums text-emerald-400">
                   {version ? `v${version}` : "—"}
                 </div>
                 <div className="mt-1 max-w-xs text-xs text-zinc-500">
-                  Local clipboard manager — private by design. No cloud, no
-                  telemetry, no accounts.
+                  Local-first clipboard, dev tools and design utilities —
+                  private by design. No cloud, no telemetry, no accounts.
                 </div>
               </div>
 
