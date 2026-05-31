@@ -1,0 +1,56 @@
+name: Auto-tag & release
+
+# Pubblicazione "Modo A": quando la versione in package.json cambia su main,
+# questo workflow crea da solo il tag vX.Y.Z e avvia il workflow Release.
+# Così per pubblicare basta bumpare la versione e fare push — niente tag a mano.
+#
+# Se la versione NON è cambiata (il tag esiste già), non fa nulla: un push
+# normale non produce release.
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: write # per creare e pushare il tag
+  actions: write # per avviare il workflow Release (workflow_dispatch)
+
+jobs:
+  auto-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # serve tutta la history per vedere i tag esistenti
+
+      - name: Read version from package.json
+        id: ver
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Version in package.json: v$version"
+
+      - name: Check if tag already exists
+        id: check
+        run: |
+          if git rev-parse "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag ${{ steps.ver.outputs.tag }} already exists → nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Tag ${{ steps.ver.outputs.tag }} is new → will tag & release."
+          fi
+
+      - name: Create & push tag
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          git tag "${{ steps.ver.outputs.tag }}"
+          git push origin "${{ steps.ver.outputs.tag }}"
+
+      # Avvia il Release esistente passandogli il tag. (Un tag creato dal
+      # GITHUB_TOKEN non innesca da solo altri workflow: lo lanciamo qui.)
+      - name: Trigger Release workflow
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run release.yml -f tag="${{ steps.ver.outputs.tag }}"

@@ -128,6 +128,12 @@ Multi-agent audit (security / efficiency / code quality) followed by a sequence 
 - ✅ **Frontend test harness** — Vitest + React Testing Library + jsdom (dev-only). `src/test/setup.ts` (jest-dom + `scrollIntoView` stub), `src/test/fixtures.ts` (`makeClip`/`makeTag`). `App.test.tsx` mocks the Tauri layer (mostly `lib/api.ts`, since all invoke goes through it) and covers rendering, copy (click + Enter) and search. Scripts `npm test` / `npm run test:watch`. Fills the "no frontend tests" gap from the audit and gave the safety net for the hook extraction below.
 - ✅ **`App.tsx` god component split into custom hooks** — 885 → ~600 lines, behaviour unchanged (verified by the new tests + manual drag&drop check). Extracted `useClipboardData` (clips/tags, reload, `clips-changed`, "Copied" flash), `useBulkSelection` (multi-select + bulk ops), `useKeyboardNav` (ESC + ↑↓/Enter/1-9/Del), `useClipDnd` (the whole drag&drop: collision detection, overlay, drop-on-tag/merge, pinned reorder, flying ghost). App.tsx is now an orchestrator that composes them.
 
+### Done (2026-05-31) — CI quality-gate + automatic release on version bump
+
+- ✅ **CI quality-gate** (`.github/workflows/ci.yml`) — runs on every push and PR to `main` (NOT only on release tags anymore). Two jobs: frontend (`tsc --noEmit` + `vitest`) on ubuntu, backend (`cargo test`, with Strawberry Perl for the sqlcipher/OpenSSL build) on windows. Publishes nothing — pure gate. Fills the long-standing "tests never run on push/PR" gap.
+- ✅ **Automatic release on version bump** ("Mode A") — `.github/workflows/auto-tag.yml`: on push to `main` it reads `version` from `package.json`; if the tag `vX.Y.Z` doesn't exist yet it creates+pushes it and triggers the Release workflow. So **bump the version + push = publish**; a normal push (version unchanged) does nothing. To keep all versions in lockstep the bump must touch `package.json`, `src-tauri/tauri.conf.json` AND `src-tauri/Cargo.toml` (currently all `0.2.0`; `v0.2.0` already released, so the next publish needs `0.3.0`).
+- `release.yml` got a small change to support this: a `workflow_dispatch` input `tag` (with `RELEASE_TAG = inputs.tag || github.ref_name` and a matching `ref` checkout), because a tag created by `GITHUB_TOKEN` doesn't auto-trigger other workflows — auto-tag launches the release explicitly via `gh workflow run`. Pushing a `v*` tag by hand still works exactly as before.
+
 ### Done (2026-05-31) — Design tools gold-plating
 
 Polish across the 9 design tools (no new tools), favouring shared single sources of truth. Verified `tsc` clean + **86 Vitest** + clean app relaunch.
@@ -200,7 +206,7 @@ Four more frontend-only design tools on the shared shell, bringing the Design se
   - **Simplicity — NumberBase**: removed a `try/catch` guarding a throw the regex already makes impossible.
 
 ### Next candidates (not yet done)
-- **Quality tooling** — no ESLint, no CI quality-gate (CI runs only on `v*` release tags; the Rust + frontend tests + `tsc` never run on push/PR). Vitest is set up, but not wired into CI yet.
+- **Quality tooling** — CI quality-gate now runs `tsc` + Vitest + `cargo test` on every push/PR (`ci.yml`). Still missing: **ESLint** + a formatter (`cargo fmt`/Prettier) wired into the gate, and `cargo clippy` in CI.
 - **More frontend tests** — the harness covers App.tsx basics; add tests for the extracted hooks (esp. `useBulkSelection` range select) and key components (ClipCard, Sidebar). Drag&drop stays manual (hard to simulate in jsdom).
 - **List virtualization** — `@tanstack/react-virtual` (approved); with 5000-clip default the whole list is in the DOM and every image invokes the backend even off-screen. The biggest remaining runtime win; pairs with frontend memoization.
 - **Frontend handler hooks** — App.tsx still holds the ~15 `handle*` action callbacks (copy/pin/delete/tag/transform/…); could become a `useClipActions` hook for an even thinner App. Lower priority than the above.

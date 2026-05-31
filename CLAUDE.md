@@ -108,6 +108,11 @@ Repo: https://github.com/Syqs19/Clipboard-manager
 - Git user is `Syqs19`; HTTPS push works via Git Credential Manager.
 - **Never add a `Co-Authored-By` trailer to commits** (user preference; past history was rewritten to remove it).
 
+**CI / release (`.github/workflows/`):**
+- `ci.yml` — quality-gate on every push/PR to `main`: `tsc` + Vitest (ubuntu) and `cargo test` (windows + Strawberry Perl). Publishes nothing.
+- `auto-tag.yml` — on push to `main`, if `package.json`'s `version` has no matching `vX.Y.Z` tag, creates+pushes it and triggers the release. **To publish: bump the version in `package.json` + `tauri.conf.json` + `Cargo.toml` (keep them in lockstep) and push.** A normal push (no bump) publishes nothing.
+- `release.yml` — builds/signs MSI+NSIS, generates the updater `latest.json`, creates the GitHub Release. Fires on a `v*` tag push or via `workflow_dispatch` (input `tag`, used by `auto-tag.yml`).
+
 ### Architecture / key files
 
 Backend (`src-tauri/src/`):

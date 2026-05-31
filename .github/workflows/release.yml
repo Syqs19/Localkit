@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build & publish (e.g. v0.3.0). Empty = current ref."
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -13,9 +18,17 @@ jobs:
   build-windows:
     runs-on: windows-latest
 
+    # Tag effettivo: l'input del dispatch se presente, altrimenti il ref che ha
+    # innescato il workflow (push di un tag v*). Un solo posto da cui leggerlo.
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # se avviato da auto-tag.yml con un input, fa il checkout di QUEL tag
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Install Node
         uses: actions/setup-node@v4
@@ -48,7 +61,7 @@ jobs:
       - name: Generate latest.json (updater manifest)
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = "${{ env.RELEASE_TAG }}"
           $version = $tag.TrimStart("v")
           $bundleDir = "src-tauri/target/release/bundle"
           # MSI + matching .sig for the updater
@@ -72,8 +85,8 @@ jobs:
       - name: Create / update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
           draft: false
           prerelease: false
           generate_release_notes: true

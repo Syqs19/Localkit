@@ -1,0 +1,50 @@
+name: CI
+
+# Quality-gate: gira a ogni push e su ogni pull request verso main.
+# A differenza di release.yml (che builda/firma/pubblica solo sui tag v*),
+# questo NON pubblica nulla: verifica solo che tipi, test frontend e test
+# Rust siano verdi, così le regressioni si vedono subito.
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+# Annulla una run in corso se ne parte una nuova sullo stesso ref (risparmia minuti).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (tsc + vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install JS deps
+        run: npm ci
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+
+  backend:
+    name: Backend (cargo test)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+      # Strawberry Perl: serve a compilare OpenSSL (feature sqlcipher), come nel release.
+      - name: Install Strawberry Perl
+        run: choco install strawberryperl -y --no-progress
+      - name: Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
