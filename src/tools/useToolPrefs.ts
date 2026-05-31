@@ -19,6 +19,26 @@ function reconcileOrder(savedOrder: string[]): string[] {
   return [...kept, ...missing];
 }
 
+/// Calcola il nuovo ordine globale spostando `activeId` sopra `overId`, ma
+/// CONFINANDO il movimento al gruppo `scopeIds` (es. solo i preferiti). Resta un
+/// unico `order` globale: riordino la sotto-lista del gruppo, poi la re-inietto
+/// nelle posizioni che il gruppo occupa nell'ordine globale, lasciando intatte
+/// le posizioni dell'altro gruppo. Funzione pura → testabile a parte dall'hook.
+export function reorderWithinScope(
+  prev: string[],
+  activeId: string,
+  overId: string,
+  scopeIds: string[],
+): string[] {
+  const scoped = prev.filter((id) => scopeIds.includes(id));
+  const from = scoped.indexOf(activeId);
+  const to = scoped.indexOf(overId);
+  if (from < 0 || to < 0 || from === to) return prev;
+  const movedScoped = arrayMove(scoped, from, to);
+  let i = 0;
+  return prev.map((id) => (scopeIds.includes(id) ? movedScoped[i++] : id));
+}
+
 /// Preferenze dei Tools (ordine + preferiti) persistite su settings.json, lo
 /// stesso store delle impostazioni. Tutto lato frontend, nessun comando Rust.
 export function useToolPrefs() {
@@ -49,12 +69,13 @@ export function useToolPrefs() {
   }
 
   /// Sposta un tool prima/dopo un altro (drag&drop) e salva il nuovo ordine.
-  function reorder(activeId: string, overId: string) {
+  /// `scopeIds` sono gli id del gruppo in cui avviene il drag (preferiti o
+  /// non-preferiti): il riordino è CONFINATO a quel gruppo, così i due gruppi
+  /// hanno ordini indipendenti. Logica pura in `reorderWithinScope`.
+  function reorder(activeId: string, overId: string, scopeIds: string[]) {
     setOrder((prev) => {
-      const from = prev.indexOf(activeId);
-      const to = prev.indexOf(overId);
-      if (from < 0 || to < 0 || from === to) return prev;
-      const next = arrayMove(prev, from, to);
+      const next = reorderWithinScope(prev, activeId, overId, scopeIds);
+      if (next === prev) return prev;
       if (loaded) void persist(ORDER_KEY, next);
       return next;
     });

@@ -144,16 +144,42 @@ export function ToolsSection() {
   // compare anche qui (niente doppione).
   const otherTools = orderedTools.filter((t) => !favorites.includes(t.id));
 
-  function onDragEnd(e: DragEndEvent) {
-    const { active, over } = e;
-    if (over && active.id !== over.id) {
-      reorder(String(active.id), String(over.id));
-    }
-  }
-
   const gridClass =
     "grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3";
   const hasFav = favTools.length > 0;
+
+  /// Griglia trascinabile di un gruppo (Favorites o Other), ognuna con il
+  /// proprio DndContext: il riordino è confinato agli id del gruppo, così i due
+  /// gruppi hanno ordini indipendenti e non si "incrociano".
+  function sortableGrid(group: ToolDescriptor[]) {
+    const scopeIds = group.map((t) => t.id);
+    return (
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={(e: DragEndEvent) => {
+          const { active, over } = e;
+          if (over && active.id !== over.id) {
+            reorder(String(active.id), String(over.id), scopeIds);
+          }
+        }}
+      >
+        <SortableContext items={scopeIds} strategy={rectSortingStrategy}>
+          <div className={gridClass}>
+            {group.map((tool) => (
+              <SortableToolCard
+                key={tool.id}
+                tool={tool}
+                favorite={favorites.includes(tool.id)}
+                onOpen={() => setOpenId(tool.id)}
+                onToggleFavorite={() => toggleFavorite(tool.id)}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    );
+  }
 
   // barra di ricerca dei tool (filtra su nome/descrizione/keyword)
   const searchBar = (
@@ -208,56 +234,26 @@ export function ToolsSection() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       {searchBar}
-      {/* sezione Favorites: solo se c'è almeno un preferito. */}
+      {/* sezione Favorites: solo se c'è almeno un preferito. Riordinabile via
+          drag, con ordine indipendente dagli "Other tools". */}
       {hasFav && (
         <div className="mb-6">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500">
             <Star className="h-3.5 w-3.5 text-amber-400" fill="currentColor" />
             Favorites
           </div>
-          <div className={gridClass}>
-            {favTools.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                favorite
-                onOpen={() => setOpenId(tool.id)}
-                onToggleFavorite={() => toggleFavorite(tool.id)}
-              />
-            ))}
-          </div>
+          {sortableGrid(favTools)}
         </div>
       )}
 
-      {/* tool non preferiti: riordinabili via drag (DndContext dedicato).
+      {/* tool non preferiti: riordinabili via drag, ordine indipendente.
           L'header diventa "Other tools" se ci sono già dei preferiti sopra. */}
       {otherTools.length > 0 && (
         <>
           <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
             {hasFav ? "Other tools" : "All tools"}
           </div>
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={onDragEnd}
-          >
-            <SortableContext
-              items={otherTools.map((t) => t.id)}
-              strategy={rectSortingStrategy}
-            >
-              <div className={gridClass}>
-                {otherTools.map((tool) => (
-                  <SortableToolCard
-                    key={tool.id}
-                    tool={tool}
-                    favorite={false}
-                    onOpen={() => setOpenId(tool.id)}
-                    onToggleFavorite={() => toggleFavorite(tool.id)}
-                  />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
+          {sortableGrid(otherTools)}
         </>
       )}
     </div>
