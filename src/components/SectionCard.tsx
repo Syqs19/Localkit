@@ -1,22 +1,23 @@
 import { Star } from "lucide-react";
-import type { ToolDescriptor } from "../tools/types";
+import type { SectionItem } from "../sections/types";
 
-/// Tile della griglia Tools: icona (badge con l'accent della sezione, come gli
-/// header di sezione) + nome + descrizione breve + stella preferiti. Cliccandola
-/// apre il tool a tutto schermo; la stella (in alto a destra) lo marca preferito.
-/// È un div role=button (non <button>) per poter annidare il bottone-stella.
-export function ToolCard({
-  tool,
+/// Tile della griglia di una macro-sezione (Tools/Design): icona (badge con
+/// l'accent della sezione, come gli header di sezione) + nome + descrizione
+/// breve + stella preferiti. Cliccandola apre la voce a tutto schermo; la stella
+/// (in alto a destra) la marca preferita. È un div role=button (non <button>)
+/// per poter annidare il bottone-stella.
+export function SectionCard({
+  item,
   favorite,
   onOpen,
   onToggleFavorite,
 }: {
-  tool: ToolDescriptor;
+  item: SectionItem;
   favorite: boolean;
   onOpen: () => void;
   onToggleFavorite: () => void;
 }) {
-  const Icon = tool.icon;
+  const Icon = item.icon;
   return (
     <div
       role="button"
@@ -33,7 +34,7 @@ export function ToolCard({
       {/* bagliore accent dietro l'angolo dell'icona: tenue a riposo, più vivo
           al hover (vedi .tool-card in index.css). Decorativo, non cliccabile. */}
       <span className="tool-card-glow pointer-events-none absolute -left-6 -top-6 h-24 w-24 rounded-full" />
-      {/* stella preferiti: ferma la propagazione per non aprire il tool */}
+      {/* stella preferiti: ferma la propagazione per non aprire la voce */}
       <button
         type="button"
         title={favorite ? "Remove from favorites" : "Add to favorites"}
@@ -53,10 +54,10 @@ export function ToolCard({
         <Icon className="h-4 w-4" />
       </span>
       <span className="relative text-sm font-medium text-zinc-100">
-        {tool.label}
+        {item.label}
       </span>
       <span className="relative text-xs leading-snug text-zinc-500">
-        {tool.description}
+        {item.description}
       </span>
     </div>
   );

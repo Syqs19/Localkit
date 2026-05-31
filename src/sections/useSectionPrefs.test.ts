@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { reorderWithinScope } from "./useToolPrefs";
+import { reorderWithinScope } from "./useSectionPrefs";
 
 /// Ordine globale di esempio: f1/f2/f3 sono i "preferiti", o1/o2/o3 gli altri,
 /// volutamente INTERLEAVED nell'ordine globale per provare che il riordino di un

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchesQuery } from "./ToolsSection";
+import { matchesQuery } from "./SectionDashboard";
 import { toolsRegistry } from "../tools/registry";
 
 /// Filtra il registry reale con la stessa logica della UI.
@@ -7,7 +7,7 @@ function search(query: string): string[] {
   return toolsRegistry.filter((t) => matchesQuery(t, query)).map((t) => t.id);
 }
 
-describe("matchesQuery (ricerca tool)", () => {
+describe("matchesQuery (ricerca voci di sezione)", () => {
   it("query vuota → matcha tutto", () => {
     expect(toolsRegistry.every((t) => matchesQuery(t, ""))).toBe(true);
     expect(toolsRegistry.every((t) => matchesQuery(t, "   "))).toBe(true);
