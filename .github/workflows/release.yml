@@ -1,5 +1,9 @@
 name: Release
 
+# La release parte SOLO con un'azione esplicita dell'utente:
+#  - dal bottone "Run workflow" (Actions → Release), indicando il tag, OPPURE
+#  - spingendo a mano un tag v* (git tag v0.4.0 && git push origin v0.4.0).
+# Nessun push normale su main pubblica mai una release.
 on:
   push:
     tags:
@@ -7,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to build & publish (e.g. v0.3.0). Empty = current ref."
-        required: false
+        description: "Tag to build & publish (e.g. v0.4.0). Must match the version in package.json/tauri.conf/Cargo."
+        required: true
         type: string
 
 permissions:

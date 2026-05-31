@@ -128,6 +128,12 @@ Multi-agent audit (security / efficiency / code quality) followed by a sequence 
 - ✅ **Frontend test harness** — Vitest + React Testing Library + jsdom (dev-only). `src/test/setup.ts` (jest-dom + `scrollIntoView` stub), `src/test/fixtures.ts` (`makeClip`/`makeTag`). `App.test.tsx` mocks the Tauri layer (mostly `lib/api.ts`, since all invoke goes through it) and covers rendering, copy (click + Enter) and search. Scripts `npm test` / `npm run test:watch`. Fills the "no frontend tests" gap from the audit and gave the safety net for the hook extraction below.
 - ✅ **`App.tsx` god component split into custom hooks** — 885 → ~600 lines, behaviour unchanged (verified by the new tests + manual drag&drop check). Extracted `useClipboardData` (clips/tags, reload, `clips-changed`, "Copied" flash), `useBulkSelection` (multi-select + bulk ops), `useKeyboardNav` (ESC + ↑↓/Enter/1-9/Del), `useClipDnd` (the whole drag&drop: collision detection, overlay, drop-on-tag/merge, pinned reorder, flying ghost). App.tsx is now an orchestrator that composes them.
 
+### Done (2026-05-31) — Release made manual-only (publish on demand)
+
+- ✅ **Removed `auto-tag.yml`** — by explicit user choice, a release must start ONLY when the user decides, never automatically on a version bump. So the "publish by bumping the version" automation was dropped.
+- ✅ **`release.yml` is now manual-only** — it fires only via the **Run workflow** button (Actions → Release, `tag` input now **required** so it can't be launched without a version → no more release accidentally named "main") or by hand-pushing a `v*` tag. A normal push to `main` publishes nothing. `ci.yml` (tests) is unchanged and still runs on every push/PR.
+- New publish flow: bump version in the three files + `Cargo.lock`, commit/push, **then** trigger Release manually with the matching tag.
+
 ### Done (2026-05-31) — CI quality-gate + automatic release on version bump
 
 - ✅ **CI quality-gate** (`.github/workflows/ci.yml`) — runs on every push and PR to `main` (NOT only on release tags anymore). Two jobs: frontend (`tsc --noEmit` + `vitest`) on ubuntu, backend (`cargo test`, with Strawberry Perl for the sqlcipher/OpenSSL build) on windows. Publishes nothing — pure gate. Fills the long-standing "tests never run on push/PR" gap.

@@ -110,8 +110,9 @@ Repo: https://github.com/Syqs19/Clipboard-manager (the product name is **Localki
 
 **CI / release (`.github/workflows/`):**
 - `ci.yml` — quality-gate on every push/PR to `main`: `tsc` + Vitest (ubuntu) and `cargo test` (windows + Strawberry Perl). Publishes nothing.
-- `auto-tag.yml` — on push to `main`, if `package.json`'s `version` has no matching `vX.Y.Z` tag, creates+pushes it and triggers the release. **To publish: bump the version in `package.json` + `tauri.conf.json` + `Cargo.toml` (keep them in lockstep) and push.** A normal push (no bump) publishes nothing.
-- `release.yml` — builds/signs MSI+NSIS, generates the updater `latest.json`, creates the GitHub Release. Fires on a `v*` tag push or via `workflow_dispatch` (input `tag`, used by `auto-tag.yml`).
+- `release.yml` — builds/signs MSI+NSIS, generates the updater `latest.json`, creates the GitHub Release. **Manual only** (by user's explicit choice — there is NO auto-publish): fires only on a hand-pushed `v*` tag, or via the **Run workflow** button (Actions → Release; the `tag` input is required). A normal push to `main` never publishes. `RELEASE_TAG = inputs.tag || github.ref_name`.
+- **To publish a release**: (1) bump `version` in `package.json` + `tauri.conf.json` + `Cargo.toml` (lockstep) + refresh `Cargo.lock` (`cargo check`), commit/push; (2) trigger `release.yml` manually with the matching tag (e.g. `v0.4.0`). Step 1 alone publishes nothing.
+- Installers are **not** code-signed (no paid cert) → SmartScreen warns on install. Last published: **v0.3.0** (first "Localkit" release).
 
 ### Architecture / key files
 
