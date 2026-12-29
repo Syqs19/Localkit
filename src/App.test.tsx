@@ -44,12 +44,16 @@ vi.mock("./lib/api", async () => {
     // ritornano una funzione di unsubscribe.
     onClipsChanged: vi.fn().mockResolvedValue(() => {}),
     onOpenSettings: vi.fn().mockResolvedValue(() => {}),
+    onWindowShown: vi.fn().mockResolvedValue(() => {}),
   };
 });
 
 // Moduli Tauri importati direttamente da App.tsx
 vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({ hide: vi.fn() }),
+  getCurrentWindow: () => ({
+    hide: vi.fn(),
+    isVisible: vi.fn().mockResolvedValue(true),
+  }),
 }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 vi.mock("@tauri-apps/plugin-store", () => ({
@@ -95,6 +99,18 @@ describe("App", () => {
     renderApp();
     expect(await screen.findByText("ciao mondo")).toBeInTheDocument();
     expect(screen.getByText("secondo testo")).toBeInTheDocument();
+  });
+
+  it("con una cronologia lunga monta solo le card in vista", async () => {
+    vi.mocked(api.listClips).mockResolvedValue(
+      Array.from({ length: 500 }, (_, i) =>
+        makeClip({ id: i + 1, content: `voce ${i + 1}` }),
+      ),
+    );
+    renderApp();
+    expect(await screen.findByText("voce 1")).toBeInTheDocument();
+    expect(screen.getAllByText(/^voce \d+$/).length).toBeLessThan(50);
+    expect(screen.queryByText("voce 500")).not.toBeInTheDocument();
   });
 
   it("copia una clip cliccandola (chiama api.copyClip con il suo id)", async () => {

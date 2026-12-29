@@ -110,6 +110,9 @@ function App() {
   const [hotkey, setHotkey] = useState("Ctrl+Shift+V");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectModifier, setSelectModifier] = useState<SelectModifier>("ctrl");
+  // contenitore che scorre della Clipboard: in stato (non ref) così la lista
+  // virtualizzata si ridisegna appena esiste
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
   const visibleRef = useRef<Clip[]>([]);
   const selRef = useRef(0);
   const modalRef = useRef(false);
@@ -435,7 +438,10 @@ function App() {
           className="anim-section-enter flex min-h-0 flex-1 flex-col"
         >
         {activeSection === "clipboard" ? (
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <div
+            ref={setScrollElement}
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+          >
             {selectedIds.size > 0 && (
               <SelectionBar
                 count={selectedIds.size}
@@ -453,6 +459,7 @@ function App() {
             )}
             <ClipList
               clips={visible}
+              scrollElement={scrollElement}
               selectedIndex={sel}
               copiedId={copiedId}
               onSelect={setSelectedIndex}

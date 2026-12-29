@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Boxes,
   Check,
@@ -85,6 +85,7 @@ export function ClipCard({
   onTransform,
   onOpenGroup,
   onPopoverOpenChange,
+  onEditingChange,
   selectModifier,
   selectionMode,
   allTags,
@@ -112,6 +113,7 @@ export function ClipCard({
   onTransform?: (id: number, transform: string) => void;
   onOpenGroup?: (clip: Clip) => void;
   onPopoverOpenChange?: (open: boolean) => void;
+  onEditingChange?: (editing: boolean) => void;
   selectModifier?: SelectModifier;
   selectionMode?: boolean;
   allTags: Tag[];
@@ -122,18 +124,23 @@ export function ClipCard({
   const [transforming, setTransforming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState("");
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (selected) rootRef.current?.scrollIntoView({ block: "nearest" });
-  }, [selected]);
 
   // segnala al parent quando il popover "Copy as…" è aperto, così la
-  // navigazione ↑↓ della lista viene sospesa finché il menu è visibile
+  // navigazione ↑↓ della lista viene sospesa finché il menu è visibile. Solo la
+  // card col popover aperto parla: le altre si montano/smontano scorrendo.
   useEffect(() => {
-    onPopoverOpenChange?.(transforming);
+    if (!transforming) return;
+    onPopoverOpenChange?.(true);
     return () => onPopoverOpenChange?.(false);
   }, [transforming]);
+
+  // segnala al parent la modifica in corso: la lista virtualizzata tiene
+  // montata questa card anche fuori schermo, così il testo non va perso
+  useEffect(() => {
+    if (!editing) return;
+    onEditingChange?.(true);
+    return () => onEditingChange?.(false);
+  }, [editing]);
 
   const masked = clip.sensitive && !revealed;
   const text = masked ? maskSensitive(clip.preview) : clip.preview;
@@ -246,7 +253,6 @@ export function ClipCard({
 
   return (
     <div
-      ref={rootRef}
       onClick={handleCardClick}
       // il popover "Copy as…" vive nelle hover-actions: se il mouse lascia la
       // card va chiuso davvero, altrimenti resterebbe montato (invisibile) e

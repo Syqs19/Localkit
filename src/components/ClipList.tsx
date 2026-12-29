@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ClipboardList } from "lucide-react";
-import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
@@ -8,6 +8,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { type Clip, type SelectModifier, type Tag } from "../lib/api";
 import { ClipCard } from "./ClipCard";
 
@@ -27,6 +28,12 @@ function bucketOf(clip: Clip, now: Date): string {
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   if (d >= startOfMonth) return "This month";
   return "Older";
+}
+
+/// Altezza di partenza di una riga, finché non viene misurata davvero: le card
+/// immagine sono molto più alte delle altre.
+function estimateHeight(clip: Clip): number {
+  return clip.content_type === "image" ? 270 : 125;
 }
 
 /// Wrapper sortable per le card pinnate (usa dnd-kit/sortable).
@@ -108,6 +115,7 @@ function DraggableCard({
 
 export function ClipList({
   clips,
+  scrollElement,
   selectedIndex,
   copiedId,
   onSelect,
@@ -137,6 +145,8 @@ export function ClipList({
   grouped = true,
 }: {
   clips: Clip[];
+  /// Contenitore che scorre (vive in App): serve alla virtualizzazione.
+  scrollElement: HTMLElement | null;
   selectedIndex: number;
   copiedId: number | null;
   onSelect: (index: number) => void;
@@ -232,6 +242,60 @@ export function ClipList({
     });
   }, [pinnedIds, registerReorder, onReorderPinned]);
 
+  // Card da tenere montate anche fuori schermo: quella in modifica (il testo non
+  // salvato vive nella card) e quella trascinata (dnd-kit perderebbe il drag).
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  useDndMonitor({
+    onDragStart: ({ active }) => setDraggingId(active.id as number),
+    onDragEnd: () => setDraggingId(null),
+    onDragCancel: () => setDraggingId(null),
+  });
+
+  // Virtualizzazione: sono montate solo le card visibili (più un margine), non
+  // l'intera cronologia. `scrollMargin` = spazio sopra la lista dentro il
+  // contenitore (padding e SelectionBar, che compare e scompare).
+  const listRef = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  useLayoutEffect(() => {
+    if (!listRef.current || !scrollElement) return;
+    setScrollMargin(
+      listRef.current.getBoundingClientRect().top -
+        scrollElement.getBoundingClientRect().top +
+        scrollElement.scrollTop,
+    );
+  }, [scrollElement, selectionMode, clips.length === 0]);
+
+  const virtualizer = useVirtualizer({
+    count: orderedClips.length,
+    getScrollElement: () => scrollElement,
+    getItemKey: (i) => orderedClips[i].id,
+    estimateSize: (i) => estimateHeight(orderedClips[i]),
+    gap: 10,
+    overscan: 8,
+    scrollMargin,
+    rangeExtractor: (range) => {
+      const kept = orderedClips.flatMap((c, i) =>
+        c.id === editingId || c.id === draggingId ? [i] : [],
+      );
+      return [...new Set([...defaultRangeExtractor(range), ...kept])].sort(
+        (a, b) => a - b,
+      );
+    },
+  });
+
+  // la clip selezionata (↑↓, o quella in cima dopo una nuova cattura) resta in
+  // vista. Per id e non per indice: conta quale clip è selezionata.
+  const selectedId = orderedClips[selectedIndex]?.id;
+  // Se la riga è già montata si misura quella vera; le altezze stimate servono
+  // solo per saltare a una riga lontana.
+  useEffect(() => {
+    if (selectedId == null) return;
+    const row = listRef.current?.querySelector(`[data-index="${selectedIndex}"]`);
+    if (row) row.scrollIntoView({ block: "nearest" });
+    else virtualizer.scrollToIndex(selectedIndex);
+  }, [selectedId]);
+
   if (clips.length === 0) {
     return (
       <div className="anim-fade-in flex h-full flex-col items-center justify-center gap-3 text-zinc-600">
@@ -242,15 +306,21 @@ export function ClipList({
   }
 
   const now = new Date();
-  let lastBucket = "";
 
   return (
     <SortableContext items={pinnedIds} strategy={verticalListSortingStrategy}>
-      <div className="flex flex-col gap-2.5">
-          {orderedClips.map((clip, i) => {
+      <div
+        ref={listRef}
+        className="relative"
+        style={{ height: virtualizer.getTotalSize() }}
+      >
+          {virtualizer.getVirtualItems().map((row) => {
+            const i = row.index;
+            const clip = orderedClips[i];
             const bucket = bucketOf(clip, now);
-            const showHeader = grouped && bucket !== lastBucket;
-            lastBucket = bucket;
+            const showHeader =
+              grouped &&
+              (i === 0 || bucketOf(orderedClips[i - 1], now) !== bucket);
             // slide-in solo per la clip "in cima" appena flashata (nuova
             // cattura o risalita per dedup)
             const justArrived = i === 0 && copiedId === clip.id;
@@ -281,6 +351,11 @@ export function ClipList({
                 onOpenGroup={onOpenGroup}
                 onTransform={onTransform}
                 onPopoverOpenChange={onPopoverOpenChange}
+                onEditingChange={(on) =>
+                  setEditingId((cur) =>
+                    on ? clip.id : cur === clip.id ? null : cur,
+                  )
+                }
                 selectModifier={selectModifier}
                 selectionMode={selectionMode}
                 allTags={allTags}
@@ -291,8 +366,13 @@ export function ClipList({
             const exiting = exitingIds.has(clip.id);
             return (
               <div
-                key={clip.id}
-                className={`flex flex-col gap-2 ${justArrived ? "anim-slide-in-top" : ""} ${exiting ? "anim-clip-exit" : ""}`}
+                key={row.key}
+                ref={virtualizer.measureElement}
+                data-index={i}
+                // `top` e non `transform`: non crea uno stacking context, così i
+                // popover delle card restano sopra le card successive
+                style={{ top: row.start - scrollMargin }}
+                className={`absolute inset-x-0 flex flex-col gap-2 ${justArrived ? "anim-slide-in-top" : ""} ${exiting ? "anim-clip-exit" : ""}`}
               >
                 {showHeader && (
                   <div
