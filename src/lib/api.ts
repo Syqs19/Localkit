@@ -30,8 +30,9 @@ export interface ClipItem {
 export interface Clip {
   id: number;
   content: string | null;
-  content_html: string | null;
-  content_rtf: string | null;
+  /// il markup HTML/RTF resta nel backend: qui basta sapere se c'è
+  has_html: boolean;
+  has_rtf: boolean;
   content_type: ContentType;
   image_path: string | null;
   thumb_path: string | null;
@@ -228,6 +229,11 @@ export type SelectModifier = (typeof SELECT_MODIFIERS)[number];
 /// Evento emesso dal menu tray "Impostazioni".
 export function onOpenSettings(cb: () => void): Promise<UnlistenFn> {
   return listen("open-settings", cb);
+}
+
+/// Si registra all'evento "window-shown" (finestra riaperta da hotkey o tray).
+export function onWindowShown(cb: () => void): Promise<UnlistenFn> {
+  return listen("window-shown", cb);
 }
 
 /// Si registra agli eventi "clips-changed" (payload: id del clip aggiunto/risalito).

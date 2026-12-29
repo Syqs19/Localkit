@@ -1,7 +1,7 @@
 //! Metodi di `Db` sulle clip: inserimento/dedup, lettura (list/search/get),
 //! pin/riordino, cancellazione/pruning, statistiche e testo OCR.
 
-use super::{Clip, ContentType, Db, DbStats, NewClip, SELECT_COLS};
+use super::{Clip, ContentType, Db, DbStats, NewClip, LIST_COLS, SELECT_COLS};
 use rusqlite::{params, OptionalExtension};
 
 impl Db {
@@ -40,10 +40,11 @@ impl Db {
     }
 
     /// Clip ordinate: prima i pinned (per ordine manuale), poi per data desc.
+    /// Senza markup HTML/RTF: per averlo serve `get_clip`.
     pub fn list_recent(&self, limit: i64) -> rusqlite::Result<Vec<Clip>> {
         let conn = self.conn.lock().unwrap();
         let sql = format!(
-            "SELECT {SELECT_COLS} FROM clips
+            "SELECT {LIST_COLS} FROM clips
              ORDER BY pinned DESC,
                       COALESCE(pinned_order, 9223372036854775807) ASC,
                       created_at DESC
@@ -57,7 +58,7 @@ impl Db {
         let conn = self.conn.lock().unwrap();
         let like = format!("%{query}%");
         let sql = format!(
-            "SELECT {SELECT_COLS} FROM clips
+            "SELECT {LIST_COLS} FROM clips
              WHERE content LIKE ?1 OR preview LIKE ?1
                 OR id IN (
                     SELECT ct.clip_id FROM clip_tags ct

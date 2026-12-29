@@ -211,10 +211,16 @@ Four more frontend-only design tools on the shared shell, bringing the Design se
   - **A11y — ToolsSection**: the sortable wrapper spread dnd-kit's `role`/`tabIndex` over `ToolCard`'s own `role="button"` → two nested buttons / two tab stops. Now drops role/tabIndex, keeps the aria-*.
   - **Simplicity — NumberBase**: removed a `try/catch` guarding a throw the regex already makes impossible.
 
+### Done (2026-12-29) — memory usage
+
+- ✅ **List virtualization** — `ClipList` uses `@tanstack/react-virtual`: only the cards in view (plus a margin) are mounted, so thumbnails load on scroll. The card being edited or dragged stays mounted off-screen. Rows are placed with `top`, not `transform`, so card popovers stay above the next cards.
+- ✅ **Lighter list payload** — `list_recent`/`search` no longer load HTML/RTF; the frontend gets `has_html`/`has_rtf`. The markup is read only by `get_clip`, when copying.
+- ✅ **No reloads while hidden** — `clips-changed` only marks the list as stale; it reloads once on `window-shown` (emitted by `tray.rs`).
+- ✅ **WAL size limit** — `journal_size_limit` shrinks the `-wal` file back to 8 MB after a checkpoint.
+
 ### Next candidates (not yet done)
 - **Quality tooling** — CI quality-gate now runs `tsc` + Vitest + `cargo test` on every push/PR (`ci.yml`). Still missing: **ESLint** + a formatter (`cargo fmt`/Prettier) wired into the gate, and `cargo clippy` in CI.
 - **More frontend tests** — the harness covers App.tsx basics; add tests for the extracted hooks (esp. `useBulkSelection` range select) and key components (ClipCard, Sidebar). Drag&drop stays manual (hard to simulate in jsdom).
-- **List virtualization** — `@tanstack/react-virtual` (approved); with 5000-clip default the whole list is in the DOM and every image invokes the backend even off-screen. The biggest remaining runtime win; pairs with frontend memoization.
 - **Frontend handler hooks** — App.tsx still holds the ~15 `handle*` action callbacks (copy/pin/delete/tag/transform/…); could become a `useClipActions` hook for an even thinner App. Lower priority than the above.
 - **More Tools** — the section and its registry are live; adding a tool is `tools/<name>/<Name>.tsx` + one registry entry. Candidates: colour-picker/converter, diff for JSON, UUID/ULID inspector, etc.
 - **Design section** — done for now: **9 tools** (Color Converter, Contrast Checker, Palette, Gradient, Box Shadow, Easing, Border Radius, Modular Scale, Pixel Perfect). A *native* desktop overlay variant of Pixel Perfect (always-on-top + screen capture via `xcap`) remains a possible future project, deferred for the reasons logged above.

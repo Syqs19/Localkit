@@ -1,6 +1,6 @@
 //! System tray + gestione della finestra principale (mostra/nascondi/toggle).
 
-use crate::settings::RuntimeState;
+use crate::commands::Runtime;
 use std::sync::atomic::Ordering;
 use tauri::{
     menu::{Menu, MenuItem},
@@ -14,6 +14,7 @@ pub fn show_main_window(app: &AppHandle) {
         let _ = win.unminimize();
         let _ = win.show();
         let _ = win.set_focus();
+        let _ = app.emit("window-shown", ());
     }
 }
 
@@ -26,6 +27,7 @@ pub fn toggle_main_window(app: &AppHandle) {
             let _ = win.center();
             let _ = win.show();
             let _ = win.set_focus();
+            let _ = app.emit("window-shown", ());
         }
     }
 }
@@ -48,7 +50,7 @@ pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(move |app, event| match event.id().as_ref() {
             "open" => show_main_window(app),
             "pause" => {
-                let state = app.state::<RuntimeState>();
+                let state = app.state::<Runtime>();
                 let now_paused = !state.paused.load(Ordering::Relaxed);
                 state.paused.store(now_paused, Ordering::Relaxed);
                 let _ = pause_item.set_text(if now_paused {

@@ -115,7 +115,6 @@ Runtime data: `%APPDATA%\com.clipboardmanager.app\` → `clips.db` (encrypted), 
 See [IMPROVEMENTS.md](IMPROVEMENTS.md) for the detailed status. Pending highlights:
 
 - Tools / Design sections (Port Killer, Pixel Perfect, project launcher)
-- List virtualization for very large histories
 - Code signing (removes SmartScreen — needs a paid certificate)
 
 ## License
