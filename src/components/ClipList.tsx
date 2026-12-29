@@ -272,7 +272,7 @@ export function ClipList({
     getItemKey: (i) => orderedClips[i].id,
     estimateSize: (i) => estimateHeight(orderedClips[i]),
     gap: 10,
-    overscan: 8,
+    overscan: 16,
     scrollMargin,
     rangeExtractor: (range) => {
       const kept = orderedClips.flatMap((c, i) =>
