@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, onClipsChanged, type Clip, type Tag } from "../lib/api";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import {
+  api,
+  onClipsChanged,
+  onWindowShown,
+  type Clip,
+  type Tag,
+} from "../lib/api";
 
 /// Sorgente dati della Clipboard: possiede `clips` e `tags`, li ricarica dal
 /// backend (lista o ricerca a seconda di `query`) e si sottoscrive una sola
@@ -41,13 +48,30 @@ export function useClipboardData(query: string) {
   reloadRef.current = reload;
   const flashRef = useRef(flashCopied);
   flashRef.current = flashCopied;
+  //
+  // Con la finestra nascosta nel tray non si ricarica: si segna solo che la
+  // lista è vecchia e la si rilegge una volta alla riapertura. `stale` va messo
+  // PRIMA di chiedere la visibilità, così una riapertura nel mezzo non lo perde.
+  const stale = useRef(false);
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    onClipsChanged((id) => {
+    const refresh = () => {
+      stale.current = false;
       reloadRef.current();
-      if (id != null) flashRef.current(id);
-    }).then((u) => (unlisten = u));
-    return () => unlisten?.();
+    };
+    const unlisteners = [
+      onClipsChanged(async (id) => {
+        stale.current = true;
+        // nel dubbio (errore) si ricarica, come se fosse visibile
+        const visible = await getCurrentWindow().isVisible().catch(() => true);
+        if (!visible) return;
+        refresh();
+        if (id != null) flashRef.current(id);
+      }),
+      onWindowShown(() => {
+        if (stale.current) refresh();
+      }),
+    ];
+    return () => unlisteners.forEach((p) => p.then((unlisten) => unlisten()));
   }, []);
 
   return { clips, tags, reload, copiedId, flashCopied };

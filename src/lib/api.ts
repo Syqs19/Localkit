@@ -231,6 +231,11 @@ export function onOpenSettings(cb: () => void): Promise<UnlistenFn> {
   return listen("open-settings", cb);
 }
 
+/// Si registra all'evento "window-shown" (finestra riaperta da hotkey o tray).
+export function onWindowShown(cb: () => void): Promise<UnlistenFn> {
+  return listen("window-shown", cb);
+}
+
 /// Si registra agli eventi "clips-changed" (payload: id del clip aggiunto/risalito).
 export function onClipsChanged(
   cb: (id: number | null) => void,
