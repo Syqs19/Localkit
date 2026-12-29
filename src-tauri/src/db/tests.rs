@@ -312,6 +312,33 @@ fn content_html_roundtrip_and_update_clears_it() {
 }
 
 #[test]
+fn lists_flag_the_markup_without_loading_it() {
+    let db = Db::open_in_memory().unwrap();
+    let mut rich = new_text("Hello rich", 1);
+    rich.content_html = Some("<b>Hello</b>".to_string());
+    let rich_id = db.insert_or_bump_clip(&rich).unwrap();
+    db.insert_or_bump_clip(&new_text("Hello plain", 2)).unwrap();
+
+    for clips in [db.list_recent(10).unwrap(), db.search("Hello").unwrap()] {
+        assert_eq!(clips.len(), 2);
+        let c = clips.iter().find(|c| c.id == rich_id).unwrap();
+        assert!(c.has_html && !c.has_rtf);
+        assert!(c.content_html.is_none());
+        let plain = clips.iter().find(|c| c.id != rich_id).unwrap();
+        assert!(!plain.has_html && !plain.has_rtf);
+    }
+
+    // la copia passa da get_clip: lì il markup deve esserci ancora
+    let full = db.get_clip(rich_id).unwrap().unwrap();
+    assert!(full.has_html);
+    assert_eq!(full.content_html.as_deref(), Some("<b>Hello</b>"));
+    // e non deve mai arrivare al frontend
+    let json = serde_json::to_value(&full).unwrap();
+    assert!(json.get("content_html").is_none());
+    assert_eq!(json["has_html"], true);
+}
+
+#[test]
 fn image_paths_for_returns_only_existing_images() {
     let db = Db::open_in_memory().unwrap();
     let _txt = db.insert_or_bump_clip(&new_text("no-img", 1)).unwrap();

@@ -148,8 +148,8 @@ export function ClipCard({
   const thumbUrl = useImageUrl(
     isImage ? clip.thumb_path ?? clip.image_path : null,
   );
-  const hasHtml = !!clip.content_html && !isImage && !isFiles;
-  const hasRtf = !!clip.content_rtf && !isImage && !isFiles;
+  const hasHtml = clip.has_html && !isImage && !isFiles;
+  const hasRtf = clip.has_rtf && !isImage && !isFiles;
   const hasRich = hasHtml || hasRtf;
   // per i file, content è un JSON array di path
   const filePaths: string[] = isFiles ? parseFilePaths(clip.content) : [];

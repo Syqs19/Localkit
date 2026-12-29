@@ -30,8 +30,9 @@ export interface ClipItem {
 export interface Clip {
   id: number;
   content: string | null;
-  content_html: string | null;
-  content_rtf: string | null;
+  /// il markup HTML/RTF resta nel backend: qui basta sapere se c'è
+  has_html: boolean;
+  has_rtf: boolean;
   content_type: ContentType;
   image_path: string | null;
   thumb_path: string | null;

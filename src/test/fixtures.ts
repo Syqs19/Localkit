@@ -11,8 +11,8 @@ export function makeClip(over: Partial<Clip> = {}): Clip {
   return {
     id,
     content,
-    content_html: null,
-    content_rtf: null,
+    has_html: false,
+    has_rtf: false,
     content_type: "text" as ContentType,
     image_path: null,
     thumb_path: null,

@@ -225,8 +225,15 @@ fn io_to_rusqlite(e: std::io::Error) -> rusqlite::Error {
 pub struct Clip {
     pub id: i64,
     pub content: Option<String>,
+    /// HTML/RTF possono pesare molto più del testo e al frontend basta sapere
+    /// se ci sono (`has_html`/`has_rtf`): non vengono serializzati, e nelle
+    /// liste non vengono nemmeno letti (vedi `LIST_COLS`).
+    #[serde(skip_serializing)]
     pub content_html: Option<String>,
+    #[serde(skip_serializing)]
     pub content_rtf: Option<String>,
+    pub has_html: bool,
+    pub has_rtf: bool,
     pub content_type: ContentType,
     pub image_path: Option<String>,
     pub thumb_path: Option<String>,
@@ -314,7 +321,12 @@ pub struct Db {
 
 /// Colonne caricate per costruire una `Clip` completa (vedi `map_row`).
 pub(crate) const SELECT_COLS: &str =
-    "id, content, content_type, image_path, preview, created_at, pinned, pinned_order, char_count, sensitive, hash, content_html, content_rtf, ocr_text";
+    "id, content, content_type, image_path, preview, created_at, pinned, pinned_order, char_count, sensitive, hash, content_html, content_rtf, ocr_text, content_html IS NOT NULL, content_rtf IS NOT NULL";
+
+/// Come `SELECT_COLS`, ma senza leggere il markup HTML/RTF: per le query che
+/// caricano molte clip insieme. Stesso ordine di colonne (stesso `map_row`).
+pub(crate) const LIST_COLS: &str =
+    "id, content, content_type, image_path, preview, created_at, pinned, pinned_order, char_count, sensitive, hash, NULL, NULL, ocr_text, content_html IS NOT NULL, content_rtf IS NOT NULL";
 
 impl Db {
     /// Apre il DB cifrato con SQLCipher. Se trova un DB pre-esistente in
@@ -341,12 +353,15 @@ impl Db {
             //   (perdita possibile solo sull'ultimo commit in caso di crash del
             //   SO/power-loss, non per crash dell'app — accettabile per una clipboard);
             // - cache_size=-8000: ~8 MB di cache pagine (accelera le letture ripetute);
-            // - temp_store=MEMORY: i sort/NOT IN temporanei restano in RAM.
+            // - temp_store=MEMORY: i sort/NOT IN temporanei restano in RAM;
+            // - journal_size_limit: dopo un checkpoint il file WAL torna a max 8 MB
+            //   invece di restare per sempre alla dimensione massima raggiunta.
             "PRAGMA journal_mode = WAL; \
              PRAGMA foreign_keys = ON; \
              PRAGMA synchronous = NORMAL; \
              PRAGMA cache_size = -8000; \
-             PRAGMA temp_store = MEMORY;",
+             PRAGMA temp_store = MEMORY; \
+             PRAGMA journal_size_limit = 8388608;",
         )?;
         conn.execute_batch(SCHEMA)?;
         // migrazione additiva per DB pre-esistenti (colonne aggiunte dopo il rilascio)
@@ -363,7 +378,7 @@ impl Db {
 
     // ----- helper privati condivisi tra i sottomoduli (assumono il lock già acquisito) -----
 
-    /// Esegue una query che seleziona `SELECT_COLS` e costruisce le `Clip`,
+    /// Esegue una query che seleziona `SELECT_COLS` (o `LIST_COLS`) e costruisce le `Clip`,
     /// caricando in batch i tag e (per i gruppi) gli item. Usato da clips e groups.
     pub(crate) fn collect(
         conn: &Connection,
@@ -415,6 +430,8 @@ impl Db {
             content_html: row.get(11)?,
             content_rtf: row.get(12)?,
             ocr_text: row.get(13)?,
+            has_html: row.get(14)?,
+            has_rtf: row.get(15)?,
             tags: Vec::new(),
             items: Vec::new(),
         })
